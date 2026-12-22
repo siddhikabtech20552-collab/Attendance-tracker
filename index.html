@@ -1,0 +1,1692 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semester Attendance Manager</title>
+
+<style>
+:root {
+    --bg: #f5f3fb;
+    --card: #ffffff;
+    --sidebar: #eeeafb;
+    --primary: #7563b5;
+    --primary-hover: #62509f;
+    --text: #302c3d;
+    --muted: #817b91;
+    --border: #e8e3f1;
+    --input: #faf9fd;
+    --success: #4c9b78;
+    --danger: #d66b78;
+    --shadow: 0 5px 20px rgba(70, 55, 110, 0.06);
+}
+
+body.dark {
+    --bg: #1e1b29;
+    --card: #2a2637;
+    --sidebar: #282438;
+    --primary: #a18cde;
+    --primary-hover: #b4a2e9;
+    --text: #f1edf9;
+    --muted: #b2abc4;
+    --border: #413b52;
+    --input: #332e43;
+    --success: #75c49d;
+    --danger: #ed8793;
+    --shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: 0.3s;
+}
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 245px;
+    height: 100vh;
+    background: var(--sidebar);
+    padding: 28px 18px;
+    z-index: 100;
+    overflow-y: auto;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.nav-button {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 13px 15px;
+    text-align: left;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.nav-button:hover,
+.nav-button.active {
+    background: var(--primary);
+    color: white;
+}
+
+.main {
+    margin-left: 245px;
+    padding: 30px;
+    max-width: 1600px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.topbar h1 {
+    font-size: 26px;
+    font-weight: 650;
+}
+
+.theme-button,
+.menu-button {
+    border: none;
+    background: var(--card);
+    color: var(--text);
+    padding: 11px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+}
+
+.menu-button {
+    display: none;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.card h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.stat-card h2 {
+    font-size: 25px;
+    color: var(--primary);
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: var(--text);
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--text);
+    border-radius: 9px;
+    outline: none;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+}
+
+button {
+    font-size: 14px;
+}
+
+.primary-button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 17px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.primary-button:hover {
+    background: var(--primary-hover);
+}
+
+.secondary-button {
+    background: var(--sidebar);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+.danger-button {
+    background: var(--danger);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.small-button {
+    padding: 7px 10px;
+    font-size: 12px;
+    margin: 2px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.progress-container {
+    height: 12px;
+    width: 100%;
+    background: var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 20px;
+    transition: width 0.3s;
+}
+
+.message {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 9px;
+    background: var(--sidebar);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th,
+td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 22px;
+}
+
+.section-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin: -8px 0 20px;
+    line-height: 1.5;
+}
+
+@media (max-width: 1050px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 850px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: 0.3s;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .menu-button {
+        display: inline-block;
+    }
+}
+
+@media (max-width: 600px) {
+    .grid,
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar h1 {
+        font-size: 20px;
+    }
+
+    .main {
+        padding: 14px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="logo">🌷 Attendance Manager</div>
+
+    <button class="nav-button active" data-page="dashboard">🏠 Dashboard</button>
+    <button class="nav-button" data-page="setup">⚙️ Semester Setup</button>
+    <button class="nav-button" data-page="holidays">🌴 Holiday Manager</button>
+    <button class="nav-button" data-page="bunk">🧮 Bunk Calculator</button>
+    <button class="nav-button" data-page="recovery">📈 Recovery Calculator</button>
+    <button class="nav-button" data-page="daily">📝 Daily Attendance</button>
+    <button class="nav-button" data-page="history">📚 Attendance History</button>
+    <button class="nav-button" data-page="reports">📊 Reports</button>
+    <button class="nav-button" data-page="backup">💾 Backup & Restore</button>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <button class="menu-button" id="menuButton">☰</button>
+            <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <button class="theme-button" id="themeButton">🌙 Dark Mode</button>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="dashboard">
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p>Total Lectures</p>
+                <h2 id="totalLectures">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Present Lectures</p>
+                <h2 id="presentLectures">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Absent Lectures</p>
+                <h2 id="absentLectures">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Current Attendance</p>
+                <h2 id="currentAttendance">0%</h2>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>🌸 Attendance Overview</h2>
+                <p class="muted">Your current attendance percentage</p>
+                <div class="progress-container">
+                    <div class="progress-bar" id="attendanceProgress"></div>
+                </div>
+                <h2 id="attendanceStatus">0%</h2>
+                <p class="muted" id="mandatoryStatus">Mandatory attendance: 75%</p>
+            </div>
+
+            <div class="card">
+                <h2>📅 Semester Overview</h2>
+                <p class="muted" id="semesterOverview">
+                    Set up your semester to see its details.
+                </p>
+                <br>
+                <p><strong>Scheduled college days:</strong> <span id="scheduledDays">0</span></p>
+                <p style="margin-top:10px;"><strong>Estimated lectures:</strong> <span id="estimatedLectures">0</span></p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>✨ Quick Summary</h2>
+            <div id="dashboardSummary" class="message">
+                Add your semester details to get started.
+            </div>
+        </div>
+    </section>
+
+    <!-- SEMESTER SETUP -->
+    <section class="page" id="setup">
+        <div class="card">
+            <h2>⚙️ Semester Configuration</h2>
+            <p class="section-description">
+                Enter your semester details and previous attendance records.
+            </p>
+
+            <div class="grid">
+                <div>
+                    <label>Semester Start Date</label>
+                    <input type="date" id="semesterStart">
+                </div>
+
+                <div>
+                    <label>Semester End Date (Optional)</label>
+                    <input type="date" id="semesterEnd">
+                </div>
+
+                <div>
+                    <label>Lectures Per Day</label>
+                    <input type="number" id="lecturesPerDay" min="1" max="20">
+                </div>
+
+                <div>
+                    <label>Working Days Per Week</label>
+                    <select id="workingDays">
+                        <option value="1">1 day</option>
+                        <option value="2">2 days</option>
+                        <option value="3">3 days</option>
+                        <option value="4">4 days</option>
+                        <option value="5">5 days</option>
+                        <option value="6">6 days</option>
+                        <option value="7">7 days</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Mandatory Attendance (%)</label>
+                    <input type="number" id="mandatoryAttendance" min="1" max="100">
+                </div>
+
+                <div>
+                    <label>Previous Total Lectures</label>
+                    <input type="number" id="baselineTotal" min="0">
+                </div>
+
+                <div>
+                    <label>Previous Present Lectures</label>
+                    <input type="number" id="baselinePresent" min="0">
+                </div>
+
+                <div>
+                    <label>Previous Absent Lectures</label>
+                    <input type="number" id="baselineAbsent" min="0">
+                </div>
+            </div>
+
+            <button class="primary-button" id="saveSetupButton">Save Semester Setup</button>
+            <div id="setupMessage"></div>
+        </div>
+    </section>
+
+    <!-- HOLIDAYS -->
+    <section class="page" id="holidays">
+        <div class="card">
+            <h2>🌴 Add College Holiday</h2>
+            <p class="section-description">
+                Add a single holiday or a holiday period. All dates in the selected range will be excluded from scheduled college days.
+            </p>
+
+            <label>Holiday Name</label>
+            <input type="text" id="holidayName" placeholder="Example: Winter Vacation">
+
+            <div class="grid">
+                <div>
+                    <label>Holiday Start Date</label>
+                    <input type="date" id="holidayStart">
+                </div>
+
+                <div>
+                    <label>Holiday End Date</label>
+                    <input type="date" id="holidayEnd">
+                </div>
+            </div>
+
+            <button class="primary-button" id="addHolidayButton">Add Holiday</button>
+            <div id="holidayMessage"></div>
+        </div>
+
+        <div class="card">
+            <h2>📅 Saved Holidays</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="holidayTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- BUNK CALCULATOR -->
+    <section class="page" id="bunk">
+        <div class="card">
+            <h2>🧮 Bunk Calculator</h2>
+            <p class="section-description">
+                Calculate how many more lectures you can miss while staying at or above your mandatory attendance.
+            </p>
+
+            <div class="message" id="bunkResult">
+                Your bunk calculation will appear here.
+            </div>
+
+            <button class="primary-button" id="calculateBunkButton">
+                Calculate Maximum Bunks
+            </button>
+        </div>
+    </section>
+
+    <!-- RECOVERY CALCULATOR -->
+    <section class="page" id="recovery">
+        <div class="card">
+            <h2>📈 Attendance Recovery Calculator</h2>
+            <p class="section-description">
+                Find out how many consecutive lectures you need to attend to reach a desired attendance percentage.
+            </p>
+
+            <label>Desired Attendance (%)</label>
+            <input type="number" id="desiredAttendance" min="1" max="100" value="75">
+
+            <button class="primary-button" id="calculateRecoveryButton">
+                Calculate Required Lectures
+            </button>
+
+            <div id="recoveryResult" class="message">
+                Enter your desired attendance percentage.
+            </div>
+        </div>
+    </section>
+
+    <!-- DAILY ATTENDANCE -->
+    <section class="page" id="daily">
+        <div class="card">
+            <h2>📝 Add Daily Attendance</h2>
+
+            <label>Date</label>
+            <input type="date" id="attendanceDate">
+
+            <div class="grid">
+                <div>
+                    <label>Present Lectures</label>
+                    <input type="number" id="dailyPresent" min="0" value="0">
+                </div>
+
+                <div>
+                    <label>Absent Lectures</label>
+                    <input type="number" id="dailyAbsent" min="0" value="0">
+                </div>
+            </div>
+
+            <button class="primary-button" id="saveAttendanceButton">Save Attendance</button>
+            <button class="secondary-button" id="cancelEditButton" style="display:none;">
+                Cancel Edit
+            </button>
+
+            <div id="dailyMessage"></div>
+        </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="page" id="history">
+        <div class="card">
+            <h2>📚 Attendance History</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="page" id="reports">
+        <div class="card">
+            <h2>📊 Attendance Reports</h2>
+
+            <div class="grid">
+                <div>
+                    <label>Report Type</label>
+                    <select id="reportType">
+                        <option value="monthly">Monthly Report</option>
+                        <option value="weekly">Weekly Report</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Select Date</label>
+                    <input type="date" id="reportDate">
+                </div>
+            </div>
+
+            <button class="primary-button" id="generateReportButton">Generate Report</button>
+
+            <div id="reportResult" class="message">
+                Select a report type and date.
+            </div>
+        </div>
+    </section>
+
+    <!-- BACKUP -->
+    <section class="page" id="backup">
+        <div class="card">
+            <h2>💾 Download Backup</h2>
+            <p class="section-description">
+                Download a JSON file containing your semester setup, holidays and attendance records.
+            </p>
+            <button class="primary-button" id="downloadBackupButton">Download Backup</button>
+        </div>
+
+        <div class="card">
+            <h2>📂 Restore Backup</h2>
+            <p class="section-description">
+                Select a previously downloaded attendance backup JSON file.
+            </p>
+            <input type="file" id="backupFile" accept=".json,application/json">
+            <button class="primary-button" id="restoreBackupButton">Restore Backup</button>
+            <div id="backupMessage"></div>
+        </div>
+
+        <div class="card">
+            <h2>🗑️ Reset Data</h2>
+            <p class="section-description">
+                This will remove your saved attendance information from this browser.
+            </p>
+            <button class="danger-button" id="resetDataButton">Reset All Data</button>
+        </div>
+    </section>
+
+</main>
+
+<script>
+const STORAGE_KEY = "semesterAttendanceManager";
+
+const defaultData = {
+    setup: {
+        semesterStart: "",
+        semesterEnd: "",
+        lecturesPerDay: 6,
+        workingDays: 5,
+        mandatoryAttendance: 75,
+        baselineTotal: 64,
+        baselinePresent: 64,
+        baselineAbsent: 0
+    },
+    holidays: [],
+    records: []
+};
+
+let data = loadData();
+let editingId = null;
+
+/* ---------------- DATA STORAGE ---------------- */
+
+function loadData() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) {
+            return structuredClone(defaultData);
+        }
+
+        const parsed = JSON.parse(saved);
+
+        if (!parsed.setup) parsed.setup = {};
+
+        // Migrate data saved by the older targetAttendance version.
+        if (
+            parsed.setup.mandatoryAttendance == null &&
+            parsed.setup.targetAttendance != null
+        ) {
+            parsed.setup.mandatoryAttendance = parsed.setup.targetAttendance;
+        }
+
+        delete parsed.setup.targetAttendance;
+
+        const mergedSetup = {
+            ...defaultData.setup,
+            ...parsed.setup
+        };
+
+        if (!Number.isFinite(Number(mergedSetup.mandatoryAttendance))) {
+            mergedSetup.mandatoryAttendance = 75;
+        }
+
+        return {
+            setup: mergedSetup,
+            holidays: Array.isArray(parsed.holidays) ? parsed.holidays : [],
+            records: Array.isArray(parsed.records) ? parsed.records : []
+        };
+
+    } catch (error) {
+        console.error("Could not load saved data:", error);
+        return structuredClone(defaultData);
+    }
+}
+
+function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function showMessage(elementId, message, isError = false) {
+    const element = document.getElementById(elementId);
+
+    element.className = "message";
+    element.style.color = isError ? "var(--danger)" : "var(--success)";
+    element.textContent = message;
+}
+
+/* ---------------- NAVIGATION ---------------- */
+
+const pageTitles = {
+    dashboard: "Dashboard",
+    setup: "Semester Setup",
+    holidays: "Holiday Manager",
+    bunk: "Bunk Calculator",
+    recovery: "Recovery Calculator",
+    daily: "Daily Attendance",
+    history: "Attendance History",
+    reports: "Reports",
+    backup: "Backup & Restore"
+};
+
+document.querySelectorAll(".nav-button").forEach(button => {
+    button.addEventListener("click", () => {
+        const page = button.dataset.page;
+
+        document.querySelectorAll(".nav-button").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        document.querySelectorAll(".page").forEach(section => {
+            section.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        document.getElementById(page).classList.add("active");
+        document.getElementById("pageTitle").textContent = pageTitles[page];
+
+        document.getElementById("sidebar").classList.remove("open");
+
+        if (page === "dashboard") updateDashboard();
+        if (page === "history") renderHistory();
+        if (page === "holidays") renderHolidays();
+    });
+});
+
+document.getElementById("menuButton").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+});
+
+/* ---------------- DARK MODE ---------------- */
+
+function applyTheme() {
+    const dark = localStorage.getItem("attendanceTheme") === "dark";
+
+    document.body.classList.toggle("dark", dark);
+
+    document.getElementById("themeButton").textContent =
+        dark ? "☀️ Light Mode" : "🌙 Dark Mode";
+}
+
+document.getElementById("themeButton").addEventListener("click", () => {
+    const dark = document.body.classList.toggle("dark");
+
+    localStorage.setItem("attendanceTheme", dark ? "dark" : "light");
+
+    document.getElementById("themeButton").textContent =
+        dark ? "☀️ Light Mode" : "🌙 Dark Mode";
+});
+
+/* ---------------- DATE HELPERS ---------------- */
+
+function parseDate(dateString) {
+    const [year, month, day] = dateString.split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+function formatDate(dateString) {
+    if (!dateString) return "-";
+
+    return parseDate(dateString).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function todayString() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+/* ---------------- SEMESTER SETUP ---------------- */
+
+function loadSetupFields() {
+    const s = data.setup;
+
+    document.getElementById("semesterStart").value = s.semesterStart;
+    document.getElementById("semesterEnd").value = s.semesterEnd;
+    document.getElementById("lecturesPerDay").value = s.lecturesPerDay;
+    document.getElementById("workingDays").value = s.workingDays;
+    document.getElementById("mandatoryAttendance").value = s.mandatoryAttendance;
+    document.getElementById("baselineTotal").value = s.baselineTotal;
+    document.getElementById("baselinePresent").value = s.baselinePresent;
+    document.getElementById("baselineAbsent").value = s.baselineAbsent;
+}
+
+document.getElementById("saveSetupButton").addEventListener("click", saveSetup);
+
+function saveSetup() {
+    const semesterStart = document.getElementById("semesterStart").value;
+    const semesterEnd = document.getElementById("semesterEnd").value;
+
+    const lecturesPerDay = Number(document.getElementById("lecturesPerDay").value);
+    const workingDays = Number(document.getElementById("workingDays").value);
+    const mandatory = Number(document.getElementById("mandatoryAttendance").value);
+
+    const baselineTotal = Number(document.getElementById("baselineTotal").value);
+    const baselinePresent = Number(document.getElementById("baselinePresent").value);
+    const baselineAbsent = Number(document.getElementById("baselineAbsent").value);
+
+    if (!semesterStart) {
+        showMessage("setupMessage", "Please select a semester start date.", true);
+        return;
+    }
+
+    if (semesterEnd && semesterEnd < semesterStart) {
+        showMessage("setupMessage", "Semester end date cannot be before its start date.", true);
+        return;
+    }
+
+    if (!Number.isInteger(lecturesPerDay) || lecturesPerDay < 1 || lecturesPerDay > 20) {
+        showMessage("setupMessage", "Lectures per day must be between 1 and 20.", true);
+        return;
+    }
+
+    if (!Number.isInteger(workingDays) || workingDays < 1 || workingDays > 7) {
+        showMessage("setupMessage", "Working days must be between 1 and 7.", true);
+        return;
+    }
+
+    if (!Number.isFinite(mandatory) || mandatory < 1 || mandatory > 100) {
+        showMessage("setupMessage", "Mandatory attendance must be between 1% and 100%.", true);
+        return;
+    }
+
+    if (
+        !Number.isInteger(baselineTotal) || baselineTotal < 0 ||
+        !Number.isInteger(baselinePresent) || baselinePresent < 0 ||
+        !Number.isInteger(baselineAbsent) || baselineAbsent < 0
+    ) {
+        showMessage("setupMessage", "Previous lecture values must be valid non-negative whole numbers.", true);
+        return;
+    }
+
+    if (baselinePresent + baselineAbsent !== baselineTotal) {
+        showMessage("setupMessage", "Previous present and absent lectures must add up to previous total lectures.", true);
+        return;
+    }
+
+    data.setup = {
+        semesterStart,
+        semesterEnd,
+        lecturesPerDay,
+        workingDays,
+        mandatoryAttendance: mandatory,
+        baselineTotal,
+        baselinePresent,
+        baselineAbsent
+    };
+
+    saveData();
+    updateDashboard();
+
+    showMessage("setupMessage", "Semester setup saved successfully!");
+}
+
+/* ---------------- HOLIDAY MANAGER ---------------- */
+
+document.getElementById("addHolidayButton").addEventListener("click", addHoliday);
+
+function addHoliday() {
+    const name = document.getElementById("holidayName").value.trim();
+    const start = document.getElementById("holidayStart").value;
+    const end = document.getElementById("holidayEnd").value;
+
+    if (!name || !start || !end) {
+        showMessage("holidayMessage", "Please fill in all holiday details.", true);
+        return;
+    }
+
+    if (end < start) {
+        showMessage("holidayMessage", "Holiday end date cannot be before its start date.", true);
+        return;
+    }
+
+    const overlaps = data.holidays.some(holiday =>
+        start <= holiday.end && end >= holiday.start
+    );
+
+    if (overlaps) {
+        showMessage("holidayMessage", "This holiday overlaps with an existing holiday.", true);
+        return;
+    }
+
+    data.holidays.push({
+        id: crypto.randomUUID(),
+        name,
+        start,
+        end
+    });
+
+    saveData();
+
+    document.getElementById("holidayName").value = "";
+    document.getElementById("holidayStart").value = "";
+    document.getElementById("holidayEnd").value = "";
+
+    renderHolidays();
+    updateDashboard();
+
+    showMessage("holidayMessage", "Holiday added successfully!");
+}
+
+function renderHolidays() {
+    const table = document.getElementById("holidayTable");
+    table.innerHTML = "";
+
+    if (data.holidays.length === 0) {
+        table.innerHTML = `<tr><td colspan="4" class="empty">No holidays added yet.</td></tr>`;
+        return;
+    }
+
+    [...data.holidays]
+        .sort((a, b) => a.start.localeCompare(b.start))
+        .forEach(holiday => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(holiday.name)}</td>
+                <td>${formatDate(holiday.start)}</td>
+                <td>${formatDate(holiday.end)}</td>
+                <td>
+                    <button class="danger-button small-button"
+                        onclick="deleteHoliday('${holiday.id}')">
+                        Delete
+                    </button>
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+}
+
+function deleteHoliday(id) {
+    if (!confirm("Delete this holiday?")) return;
+
+    data.holidays = data.holidays.filter(h => h.id !== id);
+
+    saveData();
+    renderHolidays();
+    updateDashboard();
+}
+
+function isHoliday(dateString) {
+    return data.holidays.some(holiday =>
+        dateString >= holiday.start && dateString <= holiday.end
+    );
+}
+
+/* ---------------- SCHEDULED COLLEGE DAYS ---------------- */
+
+function isWorkingDay(date) {
+    const workingDays = Number(data.setup.workingDays);
+    const day = date.getDay();
+
+    // Default working days are Monday through Friday.
+    // For fewer than five working days, Monday onwards are selected.
+    // Six days includes Saturday; seven includes Sunday.
+    const workingDayNumbers = [1, 2, 3, 4, 5, 6, 0];
+
+    return workingDayNumbers.slice(0, workingDays).includes(day);
+}
+
+function getScheduledDays() {
+    const s = data.setup;
+
+    if (!s.semesterStart) return 0;
+
+    const start = parseDate(s.semesterStart);
+    const today = parseDate(todayString());
+
+    let end = today;
+
+    if (s.semesterEnd && parseDate(s.semesterEnd) < end) {
+        end = parseDate(s.semesterEnd);
+    }
+
+    if (start > end) return 0;
+
+    let count = 0;
+
+    const date = new Date(start);
+
+    while (date <= end) {
+        const dateString = [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, "0"),
+            String(date.getDate()).padStart(2, "0")
+        ].join("-");
+
+        if (isWorkingDay(date) && !isHoliday(dateString)) {
+            count++;
+        }
+
+        date.setDate(date.getDate() + 1);
+    }
+
+    return count;
+}
+
+/* ---------------- TOTALS ---------------- */
+
+function getTotals() {
+    const baselineTotal = Number(data.setup.baselineTotal) || 0;
+    const baselinePresent = Number(data.setup.baselinePresent) || 0;
+    const baselineAbsent = Number(data.setup.baselineAbsent) || 0;
+
+    const dailyPresent = data.records.reduce(
+        (sum, record) => sum + Number(record.present), 0
+    );
+
+    const dailyAbsent = data.records.reduce(
+        (sum, record) => sum + Number(record.absent), 0
+    );
+
+    const total = baselineTotal + dailyPresent + dailyAbsent;
+    const present = baselinePresent + dailyPresent;
+    const absent = baselineAbsent + dailyAbsent;
+
+    const percentage = total > 0 ? (present / total) * 100 : 0;
+
+    return {
+        total,
+        present,
+        absent,
+        percentage
+    };
+}
+
+/* ---------------- DASHBOARD ---------------- */
+
+function updateDashboard() {
+    const totals = getTotals();
+    const s = data.setup;
+
+    document.getElementById("totalLectures").textContent = totals.total;
+    document.getElementById("presentLectures").textContent = totals.present;
+    document.getElementById("absentLectures").textContent = totals.absent;
+
+    document.getElementById("currentAttendance").textContent =
+        totals.percentage.toFixed(2) + "%";
+
+    document.getElementById("attendanceStatus").textContent =
+        totals.percentage.toFixed(2) + "%";
+
+    document.getElementById("attendanceProgress").style.width =
+        Math.min(totals.percentage, 100) + "%";
+
+    document.getElementById("mandatoryStatus").textContent =
+        `Mandatory attendance: ${s.mandatoryAttendance}%`;
+
+    const days = getScheduledDays();
+
+    document.getElementById("scheduledDays").textContent = days;
+
+    document.getElementById("estimatedLectures").textContent =
+        days * Number(s.lecturesPerDay || 0);
+
+    document.getElementById("semesterOverview").textContent =
+        s.semesterStart
+            ? `Semester: ${formatDate(s.semesterStart)} to ${s.semesterEnd ? formatDate(s.semesterEnd) : "Not specified"}`
+            : "Set up your semester to see its details.";
+
+    const summary = document.getElementById("dashboardSummary");
+    const mandatory = Number(s.mandatoryAttendance) || 75;
+
+    if (totals.total === 0) {
+        summary.textContent = "No attendance records available yet. Add your attendance to see your progress.";
+    } else if (totals.percentage >= mandatory) {
+        summary.textContent =
+            `Your attendance is ${totals.percentage.toFixed(2)}%, which is at or above your mandatory attendance of ${mandatory}%.`;
+    } else {
+        summary.textContent =
+            `Your attendance is ${totals.percentage.toFixed(2)}%. It is currently below your mandatory attendance of ${mandatory}%.`;
+    }
+}
+
+/* ---------------- BUNK CALCULATOR ---------------- */
+
+document.getElementById("calculateBunkButton").addEventListener("click", calculateMaximumSkips);
+
+function calculateMaximumSkips() {
+    const totals = getTotals();
+    const target = Number(data.setup.mandatoryAttendance);
+
+    const result = document.getElementById("bunkResult");
+
+    if (totals.total === 0 || totals.present === 0) {
+        result.textContent = "Add your attendance records before calculating your maximum bunks.";
+        return;
+    }
+
+    if (target <= 0 || target > 100) {
+        result.textContent = "Please enter a valid mandatory attendance percentage in Semester Setup.";
+        return;
+    }
+
+    let maximum = Math.floor(
+        (totals.present * 100 / target) - totals.total + 0.0000001
+    );
+
+    maximum = Math.max(0, maximum);
+
+    if (totals.percentage < target) {
+        result.textContent =
+            `Your attendance is currently below the mandatory ${target}%. You should attend upcoming lectures to improve it.`;
+        return;
+    }
+
+    result.textContent =
+        `You can miss up to ${maximum} additional lectures and remain at or above ${target}% attendance, assuming no other attendance changes.`;
+}
+
+/* ---------------- RECOVERY CALCULATOR ---------------- */
+
+document.getElementById("calculateRecoveryButton").addEventListener("click", calculateRecovery);
+
+function calculateRecovery() {
+    const desired = Number(document.getElementById("desiredAttendance").value);
+    const totals = getTotals();
+
+    const result = document.getElementById("recoveryResult");
+
+    if (!Number.isFinite(desired) || desired <= 0 || desired > 100) {
+        result.textContent = "Please enter a valid desired attendance between 1 and 100.";
+        return;
+    }
+
+    if (totals.total === 0) {
+        result.textContent = "Add attendance records before calculating recovery.";
+        return;
+    }
+
+    if (totals.percentage >= desired) {
+        result.textContent =
+            `Your current attendance is already ${totals.percentage.toFixed(2)}%, which meets your desired ${desired}%.`;
+        return;
+    }
+
+    if (desired === 100 && totals.absent > 0) {
+        result.textContent =
+            "You cannot reach 100% attendance by attending future lectures because you already have absent lectures.";
+        return;
+    }
+
+    const required = Math.ceil(
+        (desired * totals.total - 100 * totals.present) / (100 - desired)
+    );
+
+    result.textContent =
+        `You need to attend ${Math.max(0, required)} consecutive lectures without missing any to reach at least ${desired}% attendance.`;
+}
+
+/* ---------------- DAILY ATTENDANCE ---------------- */
+
+document.getElementById("saveAttendanceButton").addEventListener("click", saveAttendance);
+
+document.getElementById("cancelEditButton").addEventListener("click", cancelEdit);
+
+function saveAttendance() {
+    const date = document.getElementById("attendanceDate").value;
+    const present = Number(document.getElementById("dailyPresent").value);
+    const absent = Number(document.getElementById("dailyAbsent").value);
+
+    const s = data.setup;
+    const message = document.getElementById("dailyMessage");
+
+    if (!date) {
+        showMessage("dailyMessage", "Please select a date.", true);
+        return;
+    }
+
+    if (!s.semesterStart) {
+        showMessage("dailyMessage", "Please set up your semester first.", true);
+        return;
+    }
+
+    if (date < s.semesterStart || (s.semesterEnd && date > s.semesterEnd)) {
+        showMessage("dailyMessage", "The selected date must be within your semester dates.", true);
+        return;
+    }
+
+    const selectedDate = parseDate(date);
+
+    if (!isWorkingDay(selectedDate)) {
+        showMessage("dailyMessage", "This date is not one of your selected working days.", true);
+        return;
+    }
+
+    if (isHoliday(date)) {
+        showMessage("dailyMessage", "This date falls within a saved holiday.", true);
+        return;
+    }
+
+    if (
+        !Number.isInteger(present) || present < 0 ||
+        !Number.isInteger(absent) || absent < 0
+    ) {
+        showMessage("dailyMessage", "Present and absent lectures must be non-negative whole numbers.", true);
+        return;
+    }
+
+    const total = present + absent;
+
+    if (total === 0) {
+        showMessage("dailyMessage", "Enter at least one present or absent lecture.", true);
+        return;
+    }
+
+    if (total > Number(s.lecturesPerDay)) {
+        showMessage(
+            "dailyMessage",
+            `You cannot enter more than ${s.lecturesPerDay} lectures for this day.`,
+            true
+        );
+        return;
+    }
+
+    const existing = data.records.find(
+        record => record.date === date && record.id !== editingId
+    );
+
+    if (existing) {
+        showMessage("dailyMessage", "Attendance for this date already exists. Edit it from Attendance History.", true);
+        return;
+    }
+
+    if (editingId) {
+        const record = data.records.find(r => r.id === editingId);
+
+        if (!record) {
+            showMessage("dailyMessage", "The attendance record could not be found.", true);
+            return;
+        }
+
+        record.date = date;
+        record.present = present;
+        record.absent = absent;
+
+    } else {
+        data.records.push({
+            id: crypto.randomUUID(),
+            date,
+            present,
+            absent
+        });
+    }
+
+    data.records.sort((a, b) => a.date.localeCompare(b.date));
+
+    saveData();
+    updateDashboard();
+    renderHistory();
+
+    cancelEdit();
+
+    showMessage("dailyMessage", "Attendance saved successfully!");
+}
+
+function editAttendance(id) {
+    const record = data.records.find(r => r.id === id);
+
+    if (!record) return;
+
+    editingId = id;
+
+    document.getElementById("attendanceDate").value = record.date;
+    document.getElementById("dailyPresent").value = record.present;
+    document.getElementById("dailyAbsent").value = record.absent;
+
+    document.getElementById("saveAttendanceButton").textContent = "Update Attendance";
+    document.getElementById("cancelEditButton").style.display = "inline-block";
+
+    document.querySelector('[data-page="daily"]').click();
+}
+
+function cancelEdit() {
+    editingId = null;
+
+    document.getElementById("attendanceDate").value = "";
+    document.getElementById("dailyPresent").value = 0;
+    document.getElementById("dailyAbsent").value = 0;
+
+    document.getElementById("saveAttendanceButton").textContent = "Save Attendance";
+    document.getElementById("cancelEditButton").style.display = "none";
+}
+
+/* ---------------- ATTENDANCE HISTORY ---------------- */
+
+function renderHistory() {
+    const table = document.getElementById("historyTable");
+    table.innerHTML = "";
+
+    if (data.records.length === 0) {
+        table.innerHTML = `<tr><td colspan="5" class="empty">No attendance records found.</td></tr>`;
+        return;
+    }
+
+    [...data.records]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .forEach(record => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${formatDate(record.date)}</td>
+                <td>${record.present}</td>
+                <td>${record.absent}</td>
+                <td>${record.present + record.absent}</td>
+                <td>
+                    <button class="secondary-button small-button"
+                        onclick="editAttendance('${record.id}')">
+                        Edit
+                    </button>
+
+                    <button class="danger-button small-button"
+                        onclick="deleteAttendance('${record.id}')">
+                        Delete
+                    </button>
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+}
+
+function deleteAttendance(id) {
+    if (!confirm("Are you sure you want to delete this attendance record?")) {
+        return;
+    }
+
+    data.records = data.records.filter(record => record.id !== id);
+
+    saveData();
+    renderHistory();
+    updateDashboard();
+}
+
+/* ---------------- REPORTS ---------------- */
+
+document.getElementById("generateReportButton").addEventListener("click", generateReport);
+
+function generateReport() {
+    const type = document.getElementById("reportType").value;
+    const selectedDate = document.getElementById("reportDate").value;
+
+    const result = document.getElementById("reportResult");
+
+    if (!selectedDate) {
+        result.textContent = "Please select a date.";
+        return;
+    }
+
+    const date = parseDate(selectedDate);
+
+    let filtered = [];
+
+    if (type === "monthly") {
+        filtered = data.records.filter(record => {
+            const recordDate = parseDate(record.date);
+
+            return recordDate.getFullYear() === date.getFullYear() &&
+                   recordDate.getMonth() === date.getMonth();
+        });
+    } else {
+        const start = new Date(date);
+        const day = start.getDay();
+
+        start.setDate(start.getDate() - ((day + 6) % 7));
+
+        const end = new Date(start);
+        end.setDate(end.getDate() + 6);
+
+        filtered = data.records.filter(record => {
+            const recordDate = parseDate(record.date);
+            return recordDate >= start && recordDate <= end;
+        });
+    }
+
+    const present = filtered.reduce((sum, r) => sum + r.present, 0);
+    const absent = filtered.reduce((sum, r) => sum + r.absent, 0);
+    const total = present + absent;
+    const percentage = total > 0 ? (present / total) * 100 : 0;
+
+    result.innerHTML = `
+        <h3>${type === "monthly" ? "Monthly" : "Weekly"} Attendance Report</h3>
+        <p>Number of recorded days: ${filtered.length}</p>
+        <p>Present lectures: ${present}</p>
+        <p>Absent lectures: ${absent}</p>
+        <p>Total lectures: ${total}</p>
+        <p>Attendance percentage: ${percentage.toFixed(2)}%</p>
+    `;
+}
+
+/* ---------------- BACKUP & RESTORE ---------------- */
+
+document.getElementById("downloadBackupButton").addEventListener("click", downloadBackup);
+
+function downloadBackup() {
+    const backup = {
+        app: "Semester Attendance Manager",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        data
+    };
+
+    const blob = new Blob(
+        [JSON.stringify(backup, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "semester-attendance-backup.json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById("restoreBackupButton").addEventListener("click", restoreBackup);
+
+function restoreBackup() {
+    const file = document.getElementById("backupFile").files[0];
+
+    if (!file) {
+        showMessage("backupMessage", "Please select a backup file first.", true);
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = event => {
+        try {
+            const parsed = JSON.parse(event.target.result);
+
+            const restored = parsed.data || parsed;
+
+            if (
+                !restored ||
+                typeof restored !== "object" ||
+                !restored.setup ||
+                !Array.isArray(restored.records) ||
+                !Array.isArray(restored.holidays)
+            ) {
+                throw new Error("Invalid backup structure.");
+            }
+
+            const setup = {
+                ...defaultData.setup,
+                ...restored.setup
+            };
+
+            // Support older backup files that used targetAttendance.
+            if (
+                restored.setup.mandatoryAttendance == null &&
+                restored.setup.targetAttendance != null
+            ) {
+                setup.mandatoryAttendance = restored.setup.targetAttendance;
+            }
+
+            delete setup.targetAttendance;
+
+            setup.mandatoryAttendance = Number(setup.mandatoryAttendance);
+
+            if (
+                !Number.isFinite(setup.mandatoryAttendance) ||
+                setup.mandatoryAttendance < 1 ||
+                setup.mandatoryAttendance > 100
+            ) {
+                throw new Error("Invalid mandatory attendance value in backup.");
+            }
+
+            const validRecords = restored.records.every(record =>
+                record &&
+                typeof record.date === "string" &&
+                Number.isInteger(Number(record.present)) &&
+                Number(record.present) >= 0 &&
+                Number.isInteger(Number(record.absent)) &&
+                Number(record.absent) >= 0
+            );
+
+            const validHolidays = restored.holidays.every(holiday =>
+                holiday &&
+                typeof holiday.name === "string" &&
+                typeof holiday.start === "string" &&
+                typeof holiday.end === "string" &&
+                holiday.start <= holiday.end
+            );
+
+            if (!validRecords || !validHolidays) {
+                throw new Error("The backup contains invalid attendance or holiday records.");
+            }
+
+            if (!confirm("Restoring this backup will replace your current data. Continue?")) {
+                return;
+            }
+
+            data = {
+                setup,
+                records: restored.records.map(record => ({
+                    ...record,
+                    id: record.id || crypto.randomUUID(),
+                    present: Number(record.present),
+                    absent: Number(record.absent)
+                })),
+                holidays: restored.holidays.map(holiday => ({
+                    ...holiday,
+                    id: holiday.id || crypto.randomUUID()
+                }))
+            };
+
+            saveData();
+            loadSetupFields();
+            renderHolidays();
+            renderHistory();
+            updateDashboard();
+
+            showMessage("backupMessage", "Backup restored successfully!");
+
+        } catch (error) {
+            console.error(error);
+            showMessage("backupMessage", "Could not restore this file. Please select a valid attendance backup.", true);
+        }
+    };
+
+    reader.onerror = () => {
+        showMessage("backupMessage", "There was an error reading the backup file.", true);
+    };
+
+    reader.readAsText(file);
+}
+
+/* ---------------- RESET DATA ---------------- */
+
+document.getElementById("resetDataButton").addEventListener("click", () => {
+    const confirmed = confirm(
+        "Are you sure you want to delete all your attendance data? This cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    data = structuredClone(defaultData);
+    saveData();
+
+    cancelEdit();
+    loadSetupFields();
+    renderHolidays();
+    renderHistory();
+    updateDashboard();
+
+    showMessage("backupMessage", "All attendance data has been reset.");
+});
+
+/* ---------------- HTML SAFETY ---------------- */
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+/* ---------------- INITIALIZATION ---------------- */
+
+function initializeApp() {
+    applyTheme();
+    loadSetupFields();
+
+    renderHolidays();
+    renderHistory();
+    updateDashboard();
+
+    document.getElementById("attendanceDate").value = todayString();
+    document.getElementById("reportDate").value = todayString();
+}
+
+initializeApp();
+
+</script>
+
+</body>
+</html>
+```
